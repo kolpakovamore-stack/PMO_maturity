@@ -1,0 +1,1393 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Оценка зрелости проектного управления</title>
+  <meta name="description" content="Анонимный тест оценки зрелости проектного управления: 25 вопросов, 5 направлений, радар-диаграмма и рекомендации.">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --primary: #95a0fe;
+      --primary-dark: #7b87f0;
+      --primary-light: #eef0ff;
+      --accent: #ff7237;
+      --accent-light: #fff3ee;
+      --ink: #1a1a1a;
+      --paper: #ffffff;
+      --muted: #f6f7fb;
+      --border: #e3e5ee;
+      --text-muted: #5f6572;
+      --good: #2eaa7a;
+      --radius: 14px;
+      --shadow: 0 8px 28px rgba(26,26,26,0.06);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background: #fbfbfd;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 20px 60px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; padding: 10px 0 28px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 40px; height: 40px; border-radius: 12px; background: var(--ink);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px; letter-spacing: 0.5px;
+    }
+    .brand-name { font-weight: 700; font-size: 15px; color: var(--ink); }
+    .brand-sub { font-size: 12px; color: var(--text-muted); }
+    .admin-link {
+      font-size: 12px; color: #8a8f9a; text-decoration: none; border-bottom: 1px dashed #cfd3dd;
+    }
+    .admin-link:hover { color: var(--ink); border-bottom-color: var(--ink); }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .hero {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 44px 36px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+    .hero::before {
+      content: ""; position: absolute; top: -120px; right: -80px; width: 320px; height: 320px;
+      background: radial-gradient(circle at center, rgba(149,160,254,0.28), rgba(149,160,254,0));
+      pointer-events: none;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: #5a63c9; background: var(--primary-light); padding: 8px 12px; border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    h1 {
+      font-size: clamp(30px, 5vw, 46px); line-height: 1.15; margin: 0 0 16px;
+      letter-spacing: -0.02em; max-width: 760px;
+    }
+    .lead { font-size: 18px; color: #3e424a; max-width: 720px; margin: 0 0 28px; }
+    .meta-pills { display: flex; gap: 10px 18px; flex-wrap: wrap; margin: 0 0 30px; padding: 0; list-style: none; }
+    .meta-pills li {
+      display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #3f4450;
+      background: #fafafd; border: 1px solid var(--border); padding: 10px 14px; border-radius: 10px;
+    }
+    .meta-pills strong { color: var(--ink); font-size: 16px; }
+
+    .btn {
+      appearance: none; border: 1px solid transparent; border-radius: 12px;
+      padding: 14px 24px; font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: all 0.18s ease; display: inline-flex; align-items: center; gap: 10px;
+      font-family: inherit; text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 6px 18px rgba(149,160,254,0.35); }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+    .btn-outline { background: #fff; color: var(--ink); border-color: #d7d9e2; }
+    .btn-outline:hover { border-color: var(--ink); background: #fafafa; }
+    .btn-ghost { background: transparent; color: var(--text-muted); padding: 10px 6px; }
+    .btn-ghost:hover { color: var(--ink); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: #f06020; }
+
+    .dim-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 34px;
+    }
+    .dim-card {
+      background: #fbfbfe; border: 1px solid var(--border); border-radius: 14px; padding: 18px 16px;
+      min-width: 0;
+    }
+    .dim-card .num {
+      width: 28px; height: 28px; border-radius: 8px; background: var(--primary-light); color: #5a63c9;
+      display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; margin-bottom: 12px;
+    }
+    .dim-card h3 { font-size: 14px; margin: 0 0 6px; color: var(--ink); line-height: 1.3; }
+    .dim-card p { font-size: 12px; color: var(--text-muted); margin: 0; line-height: 1.45; }
+
+    .anon-note {
+      margin-top: 22px; font-size: 13px; color: #666; display: flex; align-items: flex-start; gap: 10px;
+    }
+    .anon-note svg { flex: 0 0 auto; margin-top: 1px; }
+
+    /* Assessment */
+    .assess-shell { background: var(--paper); border: 1px solid var(--border); border-radius: 24px; padding: 32px; box-shadow: var(--shadow); }
+    .progress-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-end; margin-bottom: 14px; flex-wrap: wrap; }
+    .progress-label { font-size: 13px; color: var(--text-muted); margin-bottom: 4px; }
+    .progress-title { font-size: 22px; font-weight: 800; margin: 0; letter-spacing: -0.01em; }
+    .progress-pct { font-size: 14px; font-weight: 700; color: #5a63c9; }
+    .progress-track { height: 8px; background: #eceef6; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), #aeb6ff); width: 0%; transition: width 0.25s ease; border-radius: 999px; }
+    .dim-pips { display: flex; gap: 8px; margin-bottom: 28px; }
+    .dim-pip { height: 6px; flex: 1; border-radius: 999px; background: #e7e8ef; transition: background 0.2s; }
+    .dim-pip.done { background: #b9c0ff; }
+    .dim-pip.active { background: var(--primary); }
+
+    .dim-header { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 24px; padding-bottom: 22px; border-bottom: 1px solid var(--border); }
+    .dim-icon {
+      width: 46px; height: 46px; border-radius: 14px; background: var(--primary-light); color: #5a63c9;
+      display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
+    }
+    .dim-icon svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .dim-kicker { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+    .dim-title { margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: -0.01em; }
+    .dim-desc { margin: 6px 0 0; color: var(--text-muted); font-size: 15px; }
+
+    .scale-legend {
+      display: flex; gap: 10px 18px; flex-wrap: wrap; padding: 14px 16px; background: #f8f8fc;
+      border-radius: 12px; margin-bottom: 22px; font-size: 12px; color: #555;
+    }
+    .scale-legend span { white-space: nowrap; }
+    .scale-legend b { color: var(--ink); margin-right: 4px; }
+
+    .questions { display: flex; flex-direction: column; gap: 14px; }
+    .q-card {
+      border: 1px solid var(--border); border-radius: 16px; padding: 20px 20px 16px; background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .q-card.answered { border-color: #cfd5ff; box-shadow: 0 2px 10px rgba(149,160,254,0.08); }
+    .q-text { font-size: 15px; line-height: 1.6; margin: 0 0 16px; color: #222; padding-right: 10px; }
+    .q-num { display: inline-block; min-width: 24px; color: #7b8190; font-weight: 700; }
+    .score-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .score-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .score-btn {
+      width: 44px; height: 44px; border-radius: 10px; border: 1px solid #d8dbe5; background: #fff;
+      font-size: 15px; font-weight: 700; color: #444; cursor: pointer; transition: all 0.15s;
+      font-family: inherit;
+    }
+    .score-btn:hover { border-color: var(--primary); color: #5a63c9; background: var(--primary-light); }
+    .score-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 4px 10px rgba(149,160,254,0.35); }
+    .score-hint { font-size: 13px; color: #6b7080; min-height: 20px; padding-left: 6px; }
+    .score-hint.filled { color: #5a63c9; font-weight: 500; }
+
+    .nav-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    /* Results */
+    .results-hero {
+      background: var(--paper); border: 1px solid var(--border); border-radius: 24px;
+      padding: 36px; box-shadow: var(--shadow); margin-bottom: 22px;
+    }
+    .results-top { display: flex; gap: 28px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: 28px; }
+    .results-top-left { max-width: 640px; }
+    .kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
+    .results-title { font-size: 32px; margin: 0 0 10px; letter-spacing: -0.02em; }
+    .results-sub { color: var(--text-muted); margin: 0; font-size: 15px; }
+    .overall-box {
+      background: #fbfbfe; border: 1px solid var(--border); border-radius: 18px; padding: 22px 26px;
+      min-width: 240px; text-align: center;
+    }
+    .overall-label { font-size: 12px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+    .overall-score { font-size: 48px; font-weight: 800; line-height: 1; color: var(--ink); letter-spacing: -0.02em; }
+    .overall-score span { font-size: 20px; color: #888; font-weight: 600; }
+    .level-badge {
+      display: inline-block; margin-top: 12px; padding: 8px 14px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; color: #fff; background: var(--primary);
+    }
+    .overall-desc { margin-top: 12px; font-size: 13px; color: #555; line-height: 1.55; }
+
+    .highlights { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+    .hl-card { border-radius: 16px; padding: 20px; border: 1px solid var(--border); }
+    .hl-card.good { background: #f5fbf9; border-color: #d7eee6; }
+    .hl-card.focus { background: var(--accent-light); border-color: #ffd9c9; }
+    .hl-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+    .hl-card.good .hl-label { color: #2e8f6a; }
+    .hl-card.focus .hl-label { color: #d85a24; }
+    .hl-name { font-size: 20px; font-weight: 800; margin: 0 0 4px; color: var(--ink); }
+    .hl-score { font-size: 13px; color: #555; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-bottom: 22px; }
+    .panel {
+      background: var(--paper); border: 1px solid var(--border); border-radius: 20px; padding: 26px; box-shadow: var(--shadow);
+    }
+    .panel-title { font-size: 18px; font-weight: 800; margin: 0 0 6px; letter-spacing: -0.01em; }
+    .panel-sub { font-size: 13px; color: var(--text-muted); margin: 0 0 20px; line-height: 1.55; }
+    .radar-wrap { position: relative; width: 100%; max-width: 420px; margin: 0 auto; height: 340px; }
+    .legend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 16px; font-size: 13px; color: #555; justify-content: center; }
+    .legend-item { display: inline-flex; align-items: center; gap: 8px; }
+    .legend-line { width: 18px; height: 0; border-top: 3px solid var(--primary); border-radius: 2px; }
+    .legend-line.avg { border-top: 2px dashed #777; }
+    .compare-note { margin-top: 14px; font-size: 12px; color: #777; text-align: center; line-height: 1.5; }
+
+    .bars { display: flex; flex-direction: column; gap: 16px; }
+    .bar-row { }
+    .bar-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; margin-bottom: 8px; }
+    .bar-name { font-size: 14px; font-weight: 600; color: #222; }
+    .bar-vals { font-size: 12px; color: #666; white-space: nowrap; }
+    .bar-vals b { color: var(--ink); font-size: 13px; }
+    .bar-track { position: relative; height: 12px; background: #eef0f5; border-radius: 999px; overflow: visible; }
+    .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; position: relative; min-width: 0; transition: width 0.4s ease; }
+    .bar-fill.focus { background: var(--accent); }
+    .bar-avg {
+      position: absolute; top: -4px; width: 2px; height: 20px; background: #2f2f2f; border-radius: 2px;
+      transform: translateX(-1px);
+    }
+    .bar-avg::after {
+      content: ""; position: absolute; top: -3px; left: -3px; width: 8px; height: 8px; background: #2f2f2f; border-radius: 50%;
+    }
+
+    /* Recommendations */
+    .recs-panel { background: var(--paper); border: 1px solid var(--border); border-radius: 20px; padding: 28px; box-shadow: var(--shadow); margin-bottom: 22px; }
+    .priority-box {
+      border: 1px solid #ffd9c9; background: #fff8f5; border-radius: 16px; padding: 20px 22px; margin-bottom: 22px;
+      position: relative;
+    }
+    .priority-tag {
+      display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.06em; color: #d85a24; margin-bottom: 10px;
+    }
+    .priority-tag .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .priority-box h3 { margin: 0 0 8px; font-size: 20px; color: var(--ink); }
+    .priority-box p { margin: 0; color: #444; font-size: 14px; line-height: 1.7; }
+    .priority-meta { margin-top: 12px; font-size: 13px; color: #666; }
+    .priority-meta b { color: var(--ink); }
+
+    .overall-advice {
+      padding: 16px 18px; background: var(--primary-light); border-left: 4px solid var(--primary);
+      border-radius: 0 10px 10px 0; color: #333; font-size: 14px; line-height: 1.7; margin-bottom: 22px;
+    }
+    .rec-list { display: flex; flex-direction: column; gap: 14px; }
+    .rec-item { border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; background: #fff; }
+    .rec-item.is-priority { border-color: #ffd9c9; background: #fffaf8; }
+    .rec-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 8px; flex-wrap: wrap; }
+    .rec-name { font-size: 16px; font-weight: 800; margin: 0; color: var(--ink); display: flex; align-items: center; gap: 10px; }
+    .rec-badge { font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 999px; background: #fff0eb; color: #d85a24; }
+    .rec-scores { font-size: 12px; color: #666; text-align: right; line-height: 1.6; }
+    .rec-scores b { color: var(--ink); }
+    .delta { font-weight: 600; }
+    .delta.up { color: #2e8f6a; }
+    .delta.down { color: #d85a24; }
+    .delta.eq { color: #777; }
+    .rec-text { margin: 0; font-size: 14px; line-height: 1.75; color: #3e424a; }
+
+    .result-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--border); }
+    .save-status { font-size: 13px; color: #666; }
+
+    /* Admin */
+    .admin-shell { background: var(--paper); border: 1px solid var(--border); border-radius: 24px; padding: 32px; box-shadow: var(--shadow); }
+    .admin-login { max-width: 420px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #333; }
+    .field input {
+      width: 100%; padding: 12px 14px; border: 1px solid #d7d9e2; border-radius: 10px; font-size: 15px; font-family: inherit;
+    }
+    .field input:focus { outline: 2px solid rgba(149,160,254,0.35); border-color: var(--primary); }
+    .error-msg { color: #d1452f; font-size: 13px; margin-top: 10px; min-height: 20px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 24px 0; }
+    .stat-card { background: #fbfbfe; border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+    .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+    .stat-value { font-size: 34px; font-weight: 800; color: var(--ink); line-height: 1; }
+    .stat-value.small { font-size: 28px; }
+    .stat-note { font-size: 12px; color: #777; margin-top: 8px; line-height: 1.5; }
+    .admin-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+    .admin-table th, .admin-table td { padding: 12px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    .admin-table th { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+    .admin-table td.num { font-weight: 700; color: var(--ink); white-space: nowrap; }
+    .admin-bar-wrap { width: 180px; max-width: 100%; height: 8px; background: #eceef6; border-radius: 999px; overflow: hidden; }
+    .admin-bar { height: 100%; background: var(--primary); border-radius: 999px; }
+
+    .footer-note { margin-top: 28px; font-size: 12px; color: #7a7f8a; line-height: 1.7; text-align: center; }
+
+    @media (max-width: 980px) {
+      .dim-grid { grid-template-columns: repeat(3, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 700px) {
+      .wrap { padding: 16px 14px 40px; }
+      .hero, .assess-shell, .results-hero, .panel, .recs-panel, .admin-shell { padding: 22px 18px; border-radius: 20px; }
+      .dim-grid { grid-template-columns: 1fr; }
+      .highlights { grid-template-columns: 1fr; }
+      .results-title { font-size: 28px; }
+      .overall-box { width: 100%; min-width: 0; }
+      .score-btn { width: 42px; height: 42px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .admin-bar-wrap { width: 100px; }
+      .radar-wrap { height: 300px; }
+    }
+    @media (max-width: 420px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      .score-btn { width: 40px; height: 40px; }
+      .nav-row { flex-direction: column; align-items: stretch; }
+      .nav-right { width: 100%; justify-content: space-between; }
+      .nav-right .btn { flex: 1; justify-content: center; }
+    }
+    @media print {
+      body { background: #fff; }
+      .topbar .admin-link, .result-actions, .btn-ghost, #screen-assessment, #screen-welcome, #screen-admin { display: none !important; }
+      .screen { display: none !important; }
+      #screen-results.active { display: block !important; }
+      .panel, .recs-panel, .results-hero { box-shadow: none; break-inside: avoid; }
+      .wrap { max-width: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-mark">PM</div>
+        <div>
+          <div class="brand-name">Оценка зрелости проектного управления</div>
+          <div class="brand-sub">Анонимный опрос</div>
+        </div>
+      </div>
+      <a class="admin-link" href="?admin=1" id="admin-link">Админ-вид</a>
+    </div>
+
+    <!-- WELCOME -->
+    <section id="screen-welcome" class="screen active">
+      <div class="hero">
+        <div class="eyebrow"><span class="dot"></span>Самооценка за 10 минут</div>
+        <h1>Оцените зрелость проектного управления</h1>
+        <p class="lead">Ответьте на 25 вопросов по 5 направлениям. В конце вы получите радар-диаграмму, сравнение со средним по группе коллег и рекомендации с приоритетным направлением для улучшения.</p>
+        <ul class="meta-pills">
+          <li><strong>25</strong> вопросов</li>
+          <li><strong>5</strong> направлений</li>
+          <li><strong>~10</strong> минут</li>
+          <li><strong>Анонимно</strong></li>
+        </ul>
+        <button class="btn btn-primary" id="btn-start" type="button">Начать оценку
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+
+        <div class="dim-grid" id="welcome-dims"></div>
+
+        <div class="anon-note">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="1.8"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Анонимно: имена и контакты не собираются. Сохраняются только числовые баллы, чтобы считать общее среднее по группе.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ASSESSMENT -->
+    <section id="screen-assessment" class="screen">
+      <div class="assess-shell">
+        <div class="progress-head">
+          <div>
+            <div class="progress-label" id="prog-label">Направление 1 из 5</div>
+            <h2 class="progress-title" id="prog-title">Управление</h2>
+          </div>
+          <div class="progress-pct" id="prog-pct">0% завершено</div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="prog-fill"></div></div>
+        <div class="dim-pips" id="dim-pips"></div>
+
+        <div class="dim-header">
+          <div class="dim-icon" id="dim-icon"></div>
+          <div>
+            <div class="dim-kicker" id="dim-kicker">Направление 1</div>
+            <h2 class="dim-title" id="dim-title"></h2>
+            <p class="dim-desc" id="dim-desc"></p>
+          </div>
+        </div>
+
+        <div class="scale-legend">
+          <span><b>1</b>Отсутствует</span>
+          <span><b>2</b>Спонтанно</span>
+          <span><b>3</b>Определено</span>
+          <span><b>4</b>Управляемо</span>
+          <span><b>5</b>Оптимизировано</span>
+        </div>
+
+        <div class="questions" id="questions"></div>
+
+        <div class="nav-row">
+          <button class="btn btn-ghost" id="btn-prev" type="button">← Назад</button>
+          <div class="nav-right">
+            <span class="save-status" id="step-status"></span>
+            <button class="btn btn-primary" id="btn-next" type="button" disabled>Следующее направление →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- RESULTS -->
+    <section id="screen-results" class="screen">
+      <div class="results-hero">
+        <div class="results-top">
+          <div class="results-top-left">
+            <div class="kicker">Ваш результат</div>
+            <h2 class="results-title">Профиль зрелости проектного управления</h2>
+            <p class="results-sub">Ниже — ваш профиль по 5 направлениям, сравнение со средним по группе коллег и рекомендации с приоритетом.</p>
+          </div>
+          <div class="overall-box">
+            <div class="overall-label">Общий балл</div>
+            <div class="overall-score"><span id="res-overall">0.0</span><span>/5.0</span></div>
+            <div class="level-badge" id="res-level">—</div>
+            <div class="overall-desc" id="res-level-desc"></div>
+          </div>
+        </div>
+
+        <div class="highlights">
+          <div class="hl-card good">
+            <div class="hl-label">Сильная сторона</div>
+            <div class="hl-name" id="hl-strong-name">—</div>
+            <div class="hl-score" id="hl-strong-score"></div>
+          </div>
+          <div class="hl-card focus">
+            <div class="hl-label">Приоритет для улучшения</div>
+            <div class="hl-name" id="hl-weak-name">—</div>
+            <div class="hl-score" id="hl-weak-score"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3 class="panel-title">Радар-диаграмма</h3>
+          <p class="panel-sub">Ваш профиль и среднее по группе коллег по каждому направлению.</p>
+          <div class="radar-wrap"><canvas id="radar-chart"></canvas></div>
+          <div class="legend">
+            <span class="legend-item"><span class="legend-line"></span>Ваш результат</span>
+            <span class="legend-item"><span class="legend-line avg"></span>Среднее по коллегам</span>
+          </div>
+          <div class="compare-note" id="compare-note"></div>
+        </div>
+        <div class="panel">
+          <h3 class="panel-title">Баллы по направлениям</h3>
+          <p class="panel-sub">Тёмная отметка на шкале — среднее по группе коллег.</p>
+          <div class="bars" id="bars"></div>
+        </div>
+      </div>
+
+      <div class="recs-panel">
+        <h3 class="panel-title">Рекомендации</h3>
+        <p class="panel-sub">Рекомендации сформированы по вашим ответам и сравнению со средним по группе коллег.</p>
+
+        <div class="priority-box" id="priority-box">
+          <div class="priority-tag"><span class="dot"></span>Приоритетное направление</div>
+          <h3 id="priority-title">—</h3>
+          <p id="priority-text"></p>
+          <div class="priority-meta" id="priority-meta"></div>
+        </div>
+
+        <div class="overall-advice" id="overall-advice"></div>
+        <div class="rec-list" id="rec-list"></div>
+
+        <div class="result-actions">
+          <button class="btn btn-primary" id="btn-restart" type="button">Пройти заново</button>
+          <button class="btn btn-outline" id="btn-print" type="button">Печать / сохранить в PDF</button>
+          <span class="save-status" id="save-status"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="screen-admin" class="screen">
+      <div class="admin-shell">
+        <div class="kicker">Админ-вид</div>
+        <h2 class="results-title" style="margin-bottom:8px;">Сводка по результатам</h2>
+        <p class="results-sub" style="margin-bottom:22px;">Только агрегированные данные: количество прошедших и средние баллы. Индивидуальные ответы не отображаются.</p>
+
+        <div id="admin-login" class="admin-login">
+          <div class="field">
+            <label for="admin-code">Код доступа</label>
+            <input id="admin-code" type="password" autocomplete="off" placeholder="Введите код">
+          </div>
+          <button class="btn btn-primary" id="btn-admin-login" type="button">Войти</button>
+          <div class="error-msg" id="admin-error"></div>
+        </div>
+
+        <div id="admin-content" style="display:none;">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Прошли тест</div>
+              <div class="stat-value" id="adm-count">0</div>
+              <div class="stat-note">Количество завершённых прохождений</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Общий средний</div>
+              <div class="stat-value small" id="adm-overall">—</div>
+              <div class="stat-note">Средний балл по всем направлениям</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Сильная зона (группа)</div>
+              <div class="stat-value small" id="adm-strong" style="font-size:20px; line-height:1.3;">—</div>
+              <div class="stat-note" id="adm-strong-note"></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Зона роста (группа)</div>
+              <div class="stat-value small" id="adm-weak" style="font-size:20px; line-height:1.3; color:#d85a24;">—</div>
+              <div class="stat-note" id="adm-weak-note"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel" style="box-shadow:none;">
+              <h3 class="panel-title">Средний профиль группы</h3>
+              <p class="panel-sub">Радар-диаграмма средних значений по всем прохождениям.</p>
+              <div class="radar-wrap"><canvas id="admin-radar"></canvas></div>
+            </div>
+            <div class="panel" style="box-shadow:none;">
+              <h3 class="panel-title">Средние по направлениям</h3>
+              <p class="panel-sub">Агрегированные баллы по группе.</p>
+              <div id="admin-bars"></div>
+            </div>
+          </div>
+
+          <div style="margin-top:22px;">
+            <button class="btn btn-outline" id="btn-admin-refresh" type="button">Обновить данные</button>
+            <span class="save-status" id="admin-status" style="margin-left:10px;"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-note">
+      Анонимная оценка зрелости проектного управления. Сохраняются только числовые результаты (без имён и контактов) для расчёта общего среднего.
+    </div>
+  </div>
+  <script>
+    // =========================
+    // CONFIG (заполните для Supabase)
+    // =========================
+    const CONFIG = {
+      SUPABASE_URL: "https://faqdaevzwesvfoiqrtdi.supabase.co",          // например: https://xxxx.supabase.co
+      SUPABASE_ANON_KEY: "sb_publishable_uiqoiKx9DDYPYuE7zfKSjw_73CiQo8v", // anon/public key
+      ADMIN_CODE: "pmo2026"
+    };
+
+    // =========================
+    // ДАННЫЕ ОПРОСА (порядок и влияние на результат = оригинал)
+    // =========================
+    const DIMS = [
+      {
+        id: "governance",
+        key: "governance",
+        name: "Управление",
+        desc: "Права принятия решений, поэтапные этапы управления, контроль портфеля.",
+        questions: [
+          "Проекты официально инициируются на основании утвержденного мандата или устава до начала работ.",
+          "Права принятия решений четко определены и понятны — кто что утверждает на каждом уровне.",
+          "Поэтапные проверки или обзоры этапов проводятся регулярно и влияют на решения о продолжении/отклонении проекта.",
+          "Портфельная или руководящая группа курирует все активные проекты и проводит регулярные заседания.",
+          "Выявление, передача на рассмотрение вышестоящим инстанциям и устранение нарушений стандартов управления."
+        ],
+        advice: {
+          low: "Начните с простого шаблона мандата/устава проекта (1 страница), который обязательно заполняется и утверждается до старта работ. Даже лёгкий формат с фиксацией спонсора создаёт ответственность и не даёт проектам стартовать «втихую».",
+          mid: "Введите понятную матрицу прав принятия решений (RACI) для 3 ключевых решений: запуск проекта, изменение бюджета, изменение объёма. Большинство трений в управлении связано не с нехваткой процессов, а с неясной ответственностью.",
+          high: "Формализуйте поэтапные проверки единым чек-листом, чтобы качество решений не зависело от конкретного руководителя проекта. Полезно периодически подключать независимого рецензента к таким проверкам, чтобы снизить предвзятость команды."
+        }
+      },
+      {
+        id: "delivery",
+        key: "delivery",
+        name: "Реализация",
+        desc: "Методология, планирование, отчетность, управление рисками",
+        questions: [
+          "Во всех проектах последовательно применяется стандартная методология управления проектами.",
+          "Графики проекта составляются на основе базового плана, контролируются изменения и поддерживаются в актуальном состоянии на протяжении всего процесса реализации.",
+          "Информация о статусе проекта предоставляется в стандартном формате с предсказуемой и регулярной периодичностью.",
+          "Риски и проблемы активно отслеживаются, анализируются и решаются во всех проектах.",
+          "Полученные уроки фиксируются, распространяются и применяются в будущих проектах."
+        ],
+        advice: {
+          low: "Выберите одну стандартную методологию и один стандартный шаблон статус-отчёта и сделайте их обязательными для всех проектов на ближайший квартал. На этом этапе важнее единообразие, чем идеальность — донастроить можно позже.",
+          mid: "Внедрите единый формат реестра рисков и проблем для всех проектов и короткий регулярный цикл разбора (например, 15 минут в неделю на проект). Цель — прозрачность, а не бюрократия: формат должен помещаться на одну страницу.",
+          high: "Добавьте структурированный разбор извлечённых уроков при закрытии каждого проекта и ежеквартальный короткий дайджест для всех руководителей проектов. Многие фиксируют уроки, но редко применяют их — важно замкнуть этот цикл."
+        }
+      },
+      {
+        id: "people",
+        key: "people",
+        name: "Люди",
+        desc: "Роли, компетенции, развитие, управление ресурсами",
+        questions: [
+          "Роль менеджера проекта имеет четко определенные обязанности и ожидания относительно результатов работы.",
+          "Компетентность руководителя проекта оценивается с использованием структурированной системы оценки компетенций или навыков.",
+          "Для специалистов доступны и активно поощряются целевые программы обучения и повышения квалификации.",
+          "Планирование и управление доступностью ресурсов осуществляется на уровне портфеля проектов, а не только в рамках отдельных проектов.",
+          "Руководители проектов обмениваются знаниями через сообщества практиков."
+        ],
+        advice: {
+          low: "Опишите роль руководителя проекта на одной странице: ключевые обязанности и границы ответственности между PM и PMO. Именно размытость здесь чаще всего приводит к нестабильному качеству реализации.",
+          mid: "Проведите самооценку навыков по простой модели из 5 областей (планирование, управление стейкхолдерами, риски, отчётность, реализация), чтобы сфокусировать инвестиции в развитие там, где эффект будет наибольшим.",
+          high: "Запустите ежемесячное сообщество практиков PM — 30 минут, одна общая проблема и один полезный приём от участников. Это недорогой и действенный способ распространять хорошие практики без большого бюджета на обучение."
+        }
+      },
+      {
+        id: "tools",
+        key: "tools",
+        name: "Инструменты",
+        desc: "Шаблоны, системы, отчетность, управление документами",
+        questions: [
+          "Во всех проектах используется общий набор утвержденных шаблонов, инструментов и стандартов.",
+          "Данные на уровне портфеля отображаются в единой системе или на панели мониторинга.",
+          "Фактические затраты и прогнозируемые сроки завершения отслеживаются и постоянно отражаются в отчетности по всем проектам.",
+          "Проектная документация хранится в структурированном, контролируемом по версиям и доступном репозитории.",
+          "Автоматизированная или полуавтоматизированная отчетность снижает ручную нагрузку на руководителей проектов."
+        ],
+        advice: {
+          low: "Сначала стандартизируйте шаблоны для трёх самых частых артефактов (статус-отчёт, реестр рисков/проблем, план проекта), прежде чем покупать новые инструменты. Сначала ясность процесса — потом выбор инструмента.",
+          mid: "Соберите единое портфельное представление — даже простой список/таблица со всеми проектами, их RAG-статусом и ближайшей вехой — чтобы руководству не приходилось собирать статус у каждого PM отдельно.",
+          high: "Автоматизируйте сводную отчётность (например, средствами Power Automate или аналогами), подтягивая статусы из проектных трекеров в единый дашборд. Это снизит ручную работу и задержки в отчётности."
+        }
+      },
+      {
+        id: "improvement",
+        key: "improvement",
+        name: "Улучшение",
+        desc: "Циклы анализа, сравнительный анализ, инновации, зрелость",
+        questions: [
+          "Проектные менеджеры регулярно пересматривают собственные процессы и внедряют структурированные улучшения.",
+          "Зрелость проектного управления периодически оценивается в формальном порядке, и результаты определяют приоритеты в области совершенствования.",
+          "Удовлетворенность специалистов управлением проектами измеряется и учитывается при принятии мер.",
+          "Проектные менеджеры и руководители команд сравнивают свои показатели с внешними стандартами или показателями аналогичных организаций.",
+          "Новые подходы к реализации активно оцениваются и проходят пилотное тестирование."
+        ],
+        advice: {
+          low: "Запланируйте хотя бы ежеквартальную ретроспективу работы PMO (даже неформальную, в составе команды PMO). Чаще всего PMO тщательно разбирает проекты, но редко применяет тот же подход к собственным процессам.",
+          mid: "Повторяйте эту оценку зрелости раз в 6 месяцев и отслеживайте динамику, а не только абсолютный балл. Тренд улучшений для руководства убедительнее, чем разовый срез.",
+          high: "Сравните PMO с внешним эталоном (P3M3, PMI или организации-аналоги), чтобы проверить самооценку и найти слепые зоны, которые не видны изнутри."
+        }
+      }
+    ];
+
+    const SCORE_LABELS = { 1: "Отсутствует", 2: "Спонтанно", 3: "Определено", 4: "Управляемо", 5: "Оптимизировано" };
+
+    const MATURITY = [
+      { max: 1.9, level: "Начальный",     color: "#ff7237", desc: "Процессы носят неформальный характер или отсутствуют. Проектное управление в основном реактивное." },
+      { max: 2.9, level: "Развивающийся", color: "#f09a4a", desc: "Часть процессов определена, но применяется непоследовательно в разных проектах." },
+      { max: 3.9, level: "Определённый",  color: "#95a0fe", desc: "Стандартные процессы используются в большинстве проектов. PMO приносит понятную ценность." },
+      { max: 4.9, level: "Управляемый",   color: "#6f7ce8", desc: "Процессы измеряются, отслеживаются и находятся под постоянным контролем." },
+      { max: 5.0, level: "Оптимизированный", color: "#3f4fd6", desc: "Непрерывное улучшение встроено в культуру. PMO способствует достижению стратегических целей." }
+    ];
+
+    const OVERALL_ADVICE = [
+      { max: 1.9, text: "При общем уровне «Начальный» сфокусируйтесь на одном самом слабом направлении, а не пытайтесь улучшить всё сразу. Одна хорошо выстроенная область даёт больше эффекта, чем пять начатых наполовину." },
+      { max: 2.9, text: "База уже есть, но применение нестабильно. Самый быстрый выигрыш — стандартизировать одну вещь (шаблон, ритм встреч, формат отчёта) и применять её во всех активных проектах уже в этом квартале." },
+      { max: 3.9, text: "У вас есть понятные стандартные процессы. Следующий шаг — измерение: начните отслеживать, насколько стандарты реально соблюдаются, а не только то, что они описаны." },
+      { max: 4.9, text: "Вы работаете на управляемом уровне. Возможность для роста — в регулярном цикле улучшений, чтобы достигнутые результаты не деградировали со временем." },
+      { max: 5.0, text: "Достигнут высокий уровень зрелости. Главный риск — самоуспокоенность: продолжайте внешние сравнения, чтобы ваш уровень «оптимизировано» соответствовал лучшим рыночным практикам." }
+    ];
+    // =========================
+    // STATE
+    // =========================
+    const state = {
+      step: 0,
+      answers: {},          // key: `${dimId}_${qIndex}` => 1..5
+      result: null,         // { scores, overall, level, group }
+      submitted: false
+    };
+
+    // =========================
+    // HELPERS
+    // =========================
+    function $(id){ return document.getElementById(id); }
+    function clamp(n,min,max){ return Math.max(min, Math.min(max, n)); }
+    function round2(n){ return Math.round((n + Number.EPSILON) * 100) / 100; }
+    function round1(n){ return Math.round((n + Number.EPSILON) * 10) / 10; }
+
+    function getMaturity(score){
+      return MATURITY.find(m => score <= m.max) || MATURITY[MATURITY.length - 1];
+    }
+    function overallAdvice(score){
+      return (OVERALL_ADVICE.find(o => score <= o.max) || OVERALL_ADVICE[OVERALL_ADVICE.length - 1]).text;
+    }
+    function band(score){
+      if (score < 2.0) return "low";
+      if (score < 4.0) return "mid";
+      return "high";
+    }
+    function bandLabel(score){
+      if (score < 2.0) return "ниже базового уровня";
+      if (score < 4.0) return "средний уровень";
+      return "высокий уровень";
+    }
+
+    function dimScore(dimId){
+      const dim = DIMS.find(d => d.id === dimId);
+      const vals = dim.questions.map((_, i) => state.answers[`${dimId}_${i}`]).filter(v => typeof v === "number");
+      if (!vals.length) return 0;
+      return round2(vals.reduce((a,b)=>a+b,0) / vals.length);
+    }
+    function allScores(){
+      return DIMS.map(d => ({ ...d, score: dimScore(d.id) }));
+    }
+    function answeredCount(){
+      return Object.keys(state.answers).length;
+    }
+    function totalQuestions(){
+      return DIMS.length * 5;
+    }
+
+    function showScreen(name){
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      const el = $("screen-" + name);
+      if (el) el.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+    }
+
+    function isConfigured(){
+      return CONFIG.SUPABASE_URL && !CONFIG.SUPABASE_URL.includes("PASTE_")
+        && CONFIG.SUPABASE_ANON_KEY && !CONFIG.SUPABASE_ANON_KEY.includes("PASTE_");
+    }
+
+    // =========================
+    // SUPABASE (REST)
+    // =========================
+    async function sbFetch(path, options = {}){
+      const url = CONFIG.SUPABASE_URL.replace(/\/$/, "") + path;
+      const headers = Object.assign({
+        "apikey": CONFIG.SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + CONFIG.SUPABASE_ANON_KEY,
+        "Content-Type": "application/json"
+      }, options.headers || {});
+      const res = await fetch(url, { ...options, headers });
+      const text = await res.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+      if (!res.ok) {
+        const msg = (data && (data.message || data.error_description || data.error)) || ("HTTP " + res.status);
+        throw new Error(msg);
+      }
+      return data;
+    }
+
+    async function saveResult(scores, overall){
+      const payload = {
+        id: (crypto && crypto.randomUUID) ? crypto.randomUUID() : ("id-" + Date.now() + "-" + Math.random().toString(16).slice(2)),
+        g_governance: scores.find(s=>s.id==="governance").score,
+        g_delivery:   scores.find(s=>s.id==="delivery").score,
+        g_people:     scores.find(s=>s.id==="people").score,
+        g_tools:      scores.find(s=>s.id==="tools").score,
+        g_improvement:scores.find(s=>s.id==="improvement").score,
+        overall: round2(overall)
+      };
+      await sbFetch("/rest/v1/assessments", {
+        method: "POST",
+        headers: { "Prefer": "return=minimal" },
+        body: JSON.stringify(payload)
+      });
+    }
+
+    async function fetchGroupStats(){
+      // RPC returns aggregate only (no individual rows)
+      const data = await sbFetch("/rest/v1/rpc/get_assessment_stats", {
+        method: "POST",
+        body: JSON.stringify({})
+      });
+      // Supabase RPC may return object directly or array
+      const stats = Array.isArray(data) ? data[0] : data;
+      return normalizeStats(stats);
+    }
+
+    function normalizeStats(stats){
+      if (!stats) return null;
+      // handle case where json_build_object returns as object
+      const count = Number(stats.count || 0);
+      if (!count) return { count: 0 };
+      return {
+        count,
+        avg: {
+          governance:  numOrNull(stats.avg_governance),
+          delivery:    numOrNull(stats.avg_delivery),
+          people:      numOrNull(stats.avg_people),
+          tools:       numOrNull(stats.avg_tools),
+          improvement: numOrNull(stats.avg_improvement)
+        },
+        avgOverall: numOrNull(stats.avg_overall)
+      };
+    }
+    function numOrNull(v){
+      if (v === null || v === undefined || v === "") return null;
+      const n = Number(v);
+      return Number.isFinite(n) ? n : null;
+    }
+    // =========================
+    // RENDER: WELCOME
+    // =========================
+    function renderWelcome(){
+      const el = $("welcome-dims");
+      el.innerHTML = DIMS.map((d, i) => `
+        <div class="dim-card">
+          <div class="num">${i+1}</div>
+          <h3>${escapeHtml(d.name)}</h3>
+          <p>${escapeHtml(d.desc)}</p>
+        </div>
+      `).join("");
+    }
+
+    // =========================
+    // RENDER: ASSESSMENT
+    // =========================
+    function renderAssessment(){
+      const dim = DIMS[state.step];
+      const total = totalQuestions();
+      const answered = answeredCount();
+      const pct = Math.round((answered / total) * 100);
+
+      $("prog-label").textContent = `Направление ${state.step + 1} из ${DIMS.length}`;
+      $("prog-title").textContent = dim.name;
+      $("prog-pct").textContent = `${pct}% завершено`;
+      $("prog-fill").style.width = pct + "%";
+
+      $("dim-pips").innerHTML = DIMS.map((d, i) => {
+        const cls = i < state.step ? "done" : (i === state.step ? "active" : "");
+        return `<div class="dim-pip ${cls}"></div>`;
+      }).join("");
+
+      $("dim-kicker").textContent = `Направление ${state.step + 1}`;
+      $("dim-title").textContent = dim.name;
+      $("dim-desc").textContent = dim.desc;
+      $("dim-icon").innerHTML = iconFor(dim.id);
+
+      $("questions").innerHTML = dim.questions.map((q, qi) => {
+        const val = state.answers[`${dim.id}_${qi}`];
+        return `
+          <div class="q-card ${val ? "answered" : ""}" id="qcard-${dim.id}-${qi}">
+            <p class="q-text"><span class="q-num">${qi + 1}.</span>${escapeHtml(q)}</p>
+            <div class="score-row">
+              <div class="score-btns" role="radiogroup" aria-label="Оценка вопроса ${qi+1}">
+                ${[1,2,3,4,5].map(v => `
+                  <button type="button" class="score-btn ${val===v ? "active":""}"
+                    data-dim="${dim.id}" data-qi="${qi}" data-val="${v}"
+                    aria-pressed="${val===v ? "true":"false"}" aria-label="${v} — ${SCORE_LABELS[v]}">${v}</button>
+                `).join("")}
+              </div>
+              <div class="score-hint ${val ? "filled":""}" id="hint-${dim.id}-${qi}">
+                ${val ? SCORE_LABELS[val] : "Выберите оценку"}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      $("btn-prev").disabled = state.step === 0;
+      $("btn-prev").style.visibility = state.step === 0 ? "hidden" : "visible";
+
+      updateNextState();
+      $("step-status").textContent = "";
+    }
+
+    function iconFor(id){
+      const icons = {
+        governance: '<svg viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V6l8-3Z"/><path d="m9 12 2 2 4-5"/></svg>',
+        delivery:   '<svg viewBox="0 0 24 24"><path d="M3 7h11v8H3z"/><path d="M14 10h4l3 3v2h-7v-5Z"/><circle cx="8" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+        people:     '<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+        tools:      '<svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+        improvement:'<svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>'
+      };
+      return icons[id] || icons.improvement;
+    }
+
+    function updateNextState(){
+      const dim = DIMS[state.step];
+      const done = dim.questions.every((_, qi) => typeof state.answers[`${dim.id}_${qi}`] === "number");
+      const btn = $("btn-next");
+      btn.disabled = !done;
+      btn.textContent = (state.step === DIMS.length - 1) ? "К результатам →" : "Следующее направление →";
+    }
+
+    function setAnswer(dimId, qi, val){
+      state.answers[`${dimId}_${qi}`] = val;
+      // update UI minimally
+      const card = $(`qcard-${dimId}-${qi}`);
+      if (card) card.classList.add("answered");
+      card && card.querySelectorAll(".score-btn").forEach(b => {
+        const active = Number(b.dataset.val) === val;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      const hint = $(`hint-${dimId}-${qi}`);
+      if (hint){ hint.textContent = SCORE_LABELS[val]; hint.classList.add("filled"); }
+      // progress
+      const pct = Math.round((answeredCount() / totalQuestions()) * 100);
+      $("prog-pct").textContent = `${pct}% завершено`;
+      $("prog-fill").style.width = pct + "%";
+      updateNextState();
+    }
+    // =========================
+    // RESULTS
+    // =========================
+    function buildResult(groupStats){
+      const scores = allScores();
+      const overall = scores.reduce((a,d)=>a+d.score,0) / scores.length;
+      const level = getMaturity(overall);
+      // priority: weakest; tie -> biggest gap below group average (or just first)
+      const sorted = [...scores].sort((a,b) => a.score - b.score || a.name.localeCompare(b.name, "ru"));
+      let priority = sorted[0];
+      if (groupStats && groupStats.count > 0){
+        const withGap = sorted.map(s => {
+          const avg = groupStats.avg ? groupStats.avg[s.id] : null;
+          const gap = (typeof avg === "number") ? (s.score - avg) : 0; // negative = behind
+          return { ...s, gap, avg };
+        });
+        // among weakest score, pick the one most behind group average
+        const minScore = withGap[0].score;
+        const weakest = withGap.filter(x => x.score === minScore);
+        weakest.sort((a,b) => a.gap - b.gap);
+        priority = weakest[0];
+      }
+      const strongest = [...scores].sort((a,b)=> b.score - a.score || a.name.localeCompare(b.name,"ru"))[0];
+      return { scores, overall, level, priorityId: priority.id, strongestId: strongest.id, group: groupStats };
+    }
+
+    function renderResults(){
+      const r = state.result;
+      if (!r) return;
+      const { scores, overall, level, group } = r;
+      const strongest = scores.find(s=>s.id===r.strongestId);
+      const weakest = scores.find(s=>s.id===r.priorityId);
+
+      $("res-overall").textContent = overall.toFixed(1);
+      const badge = $("res-level");
+      badge.textContent = level.level;
+      badge.style.background = level.color;
+      $("res-level-desc").textContent = level.desc;
+
+      $("hl-strong-name").textContent = strongest.name;
+      $("hl-strong-score").textContent = `${strongest.score.toFixed(1)} / 5.0`;
+      $("hl-weak-name").textContent = weakest.name;
+      $("hl-weak-score").textContent = `${weakest.score.toFixed(1)} / 5.0`;
+
+      renderRadar(scores, group);
+      renderBars(scores, group, r.priorityId);
+      renderRecommendations(r);
+      renderCompareNote(group);
+    }
+
+    function renderCompareNote(group){
+      const el = $("compare-note");
+      if (!group || !group.count){
+        el.textContent = "Пока недостаточно данных для среднего по группе (вы можете быть первым). На радаре показан только ваш результат.";
+      } else {
+        el.textContent = `Среднее по группе рассчитано по ${group.count} ${pluralResponses(group.count)}.`;
+      }
+    }
+
+    function pluralResponses(n){
+      const mod10 = n % 10, mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return "завершённому прохождению";
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "завершённым прохождениям";
+      return "завершённым прохождениям";
+    }
+
+    let radarChart = null;
+    function renderRadar(scores, group){
+      const ctx = $("radar-chart").getContext("2d");
+      if (radarChart) radarChart.destroy();
+      const labels = scores.map(s => s.name);
+      const myData = scores.map(s => s.score);
+      const datasets = [
+        {
+          label: "Ваш результат",
+          data: myData,
+          borderColor: "#95a0fe",
+          backgroundColor: "rgba(149,160,254,0.20)",
+          borderWidth: 2.5,
+          pointBackgroundColor: "#95a0fe",
+          pointRadius: 4,
+          pointHoverRadius: 5
+        }
+      ];
+      const hasGroup = group && group.count > 0;
+      if (hasGroup){
+        datasets.push({
+          label: "Среднее по коллегам",
+          data: scores.map(s => {
+            const v = group.avg ? group.avg[s.id] : null;
+            return (typeof v === "number") ? v : 0;
+          }),
+          borderColor: "#4a4a4a",
+          backgroundColor: "rgba(74,74,74,0.06)",
+          borderWidth: 2,
+          borderDash: [6,4],
+          pointBackgroundColor: "#4a4a4a",
+          pointRadius: 3,
+          pointHoverRadius: 4
+        });
+      }
+      radarChart = new Chart(ctx, {
+        type: "radar",
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 0, max: 5,
+              ticks: { stepSize: 1, font: { size: 11 }, color: "#777", backdropColor: "transparent" },
+              grid: { color: "#e3e5ee" },
+              angleLines: { color: "#e3e5ee" },
+              pointLabels: { font: { size: 12, weight: "500" }, color: "#333" }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${Number(ctx.raw).toFixed(2)}` } }
+          }
+        }
+      });
+    }
+
+    function renderBars(scores, group, priorityId){
+      const el = $("bars");
+      const hasGroup = group && group.count > 0;
+      el.innerHTML = scores.map(s => {
+        const avg = hasGroup && group.avg ? group.avg[s.id] : null;
+        const avgVal = (typeof avg === "number") ? avg : null;
+        const pct = clamp((s.score / 5) * 100, 0, 100);
+        const avgPct = avgVal !== null ? clamp((avgVal / 5) * 100, 0, 100) : null;
+        const isPriority = s.id === priorityId;
+        return `
+          <div class="bar-row">
+            <div class="bar-top">
+              <div class="bar-name">${escapeHtml(s.name)}</div>
+              <div class="bar-vals"><b>${s.score.toFixed(1)}</b> / 5${avgVal !== null ? ` · среднее ${avgVal.toFixed(1)}` : ""}</div>
+            </div>
+            <div class="bar-track" aria-label="${escapeHtml(s.name)}">
+              <div class="bar-fill ${isPriority ? "focus":""}" style="width:${pct}%"></div>
+              ${avgPct !== null ? `<div class="bar-avg" style="left:${avgPct}%" title="Среднее по коллегам: ${avgVal.toFixed(1)}"></div>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+    function renderRecommendations(r){
+      const { scores, overall, group, priorityId } = r;
+      const hasGroup = group && group.count > 0;
+      const priority = scores.find(s => s.id === priorityId);
+
+      // Priority block
+      $("priority-title").textContent = priority.name;
+      const pBand = band(priority.score);
+      const pAdvice = priority.advice[pBand];
+      const pAvg = hasGroup && group.avg ? group.avg[priority.id] : null;
+      let pMeta = `Ваш балл: <b>${priority.score.toFixed(1)}</b> / 5.0 (${bandLabel(priority.score)})`;
+      let pCompare = "";
+      if (typeof pAvg === "number"){
+        const delta = round2(priority.score - pAvg);
+        pMeta += ` · Среднее коллег: <b>${pAvg.toFixed(1)}</b> · Разница: <b>${fmtDelta(delta)}</b>`;
+        pCompare = comparisonSentence(priority.score, pAvg, hasGroup);
+      } else {
+        pMeta += " · Сравнение со средним по группе появится, когда накопится статистика.";
+      }
+      $("priority-text").textContent = pAdvice + (pCompare ? (" " + pCompare) : "");
+      $("priority-meta").innerHTML = pMeta;
+
+      // Overall
+      $("overall-advice").textContent = overallAdvice(overall);
+
+      // Per-dimension cards (sorted: priority first, then by score asc)
+      const ordered = [...scores].sort((a,b) => {
+        if (a.id === priorityId) return -1;
+        if (b.id === priorityId) return 1;
+        return a.score - b.score;
+      });
+
+      $("rec-list").innerHTML = ordered.map(s => {
+        const b = band(s.score);
+        const advice = s.advice[b];
+        const avg = hasGroup && group.avg ? group.avg[s.id] : null;
+        const isPriority = s.id === priorityId;
+        let cmpHtml = "";
+        if (typeof avg === "number"){
+          const delta = round2(s.score - avg);
+          cmpHtml = `
+            <div class="rec-scores">
+              Ваш балл: <b>${s.score.toFixed(1)}</b><br>
+              Среднее коллег: <b>${avg.toFixed(1)}</b><br>
+              <span class="delta ${deltaClass(delta)}">${fmtDelta(delta)}</span>
+            </div>`;
+        } else {
+          cmpHtml = `
+            <div class="rec-scores">
+              Ваш балл: <b>${s.score.toFixed(1)}</b><br>
+              <span class="delta eq">Нет данных группы</span>
+            </div>`;
+        }
+        return `
+          <div class="rec-item ${isPriority ? "is-priority":""}">
+            <div class="rec-head">
+              <h4 class="rec-name">
+                ${escapeHtml(s.name)}
+                ${isPriority ? '<span class="rec-badge">Приоритет</span>' : ''}
+              </h4>
+              ${cmpHtml}
+            </div>
+            <p class="rec-text">${escapeHtml(advice)}${typeof avg === "number" ? " " + escapeHtml(comparisonSentence(s.score, avg, hasGroup)) : ""}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function deltaClass(delta){
+      if (delta > 0.05) return "up";
+      if (delta < -0.05) return "down";
+      return "eq";
+    }
+    function fmtDelta(delta){
+      if (delta > 0.05) return `▲ выше среднего на ${Math.abs(delta).toFixed(2)}`;
+      if (delta < -0.05) return `▼ ниже среднего на ${Math.abs(delta).toFixed(2)}`;
+      return "≈ на уровне среднего";
+    }
+    function comparisonSentence(score, avg, hasGroup){
+      if (!hasGroup || typeof avg !== "number") return "";
+      const delta = round2(score - avg);
+      if (delta < -0.05) return `Ваш результат ниже среднего по группе (${score.toFixed(1)} против ${avg.toFixed(1)}), поэтому здесь есть потенциал для улучшения.`;
+      if (delta > 0.05) return `Ваш результат выше среднего по группе (${score.toFixed(1)} против ${avg.toFixed(1)}) — это относительная сильная сторона.`;
+      return `Ваш результат примерно на уровне среднего по группе (${score.toFixed(1)} при среднем ${avg.toFixed(1)}).`;
+    }
+    // =========================
+    // FLOW
+    // =========================
+    async function finishAssessment(){
+      const scores = allScores();
+      const overall = scores.reduce((a,d)=>a+d.score,0) / scores.length;
+
+      const saveStatus = $("save-status");
+      const nextBtn = $("btn-next");
+      nextBtn.disabled = true;
+      nextBtn.textContent = "Считаем результат...";
+      saveStatus.textContent = "";
+
+      let groupStats = null;
+
+      if (isConfigured()){
+        try {
+          if (!state.submitted){
+            saveStatus.textContent = "Сохраняем анонимный результат...";
+            await saveResult(scores, overall);
+            state.submitted = true;
+          }
+        } catch (e) {
+          console.warn("Save failed:", e);
+          saveStatus.textContent = "Не удалось сохранить результат в общее хранилище (покажем ваш личный результат).";
+        }
+        try {
+          groupStats = await fetchGroupStats();
+        } catch (e) {
+          console.warn("Stats fetch failed:", e);
+          // fall back to no-group view; keep save status if it was set
+        }
+      } else {
+        saveStatus.textContent = "Хранилище не настроено: показан только ваш личный результат (без общего среднего).";
+      }
+
+      state.result = buildResult(groupStats);
+      renderResults();
+      showScreen("results");
+
+      // show storage note on results too
+      if (isConfigured() && groupStats && groupStats.count){
+        $("save-status").textContent = `Анонимный результат учтён. В базе: ${groupStats.count} ${pluralResponses(groupStats.count)}.`;
+      } else if (isConfigured() && state.submitted && (!groupStats || !groupStats.count)){
+        $("save-status").textContent = "Анонимный результат сохранён. Среднее по группе появится, когда накопится статистика.";
+      } else if (!isConfigured()){
+        $("save-status").textContent = "Хранилище не настроено: сравнение со средним по группе недоступно.";
+      }
+      nextBtn.disabled = false;
+      updateNextState();
+    }
+
+    function restart(){
+      state.step = 0;
+      state.answers = {};
+      state.result = null;
+      state.submitted = false;
+      $("save-status").textContent = "";
+      renderAssessment();
+      showScreen("welcome");
+    }
+
+    // =========================
+    // ADMIN
+    // =========================
+    let adminRadarChart = null;
+
+    async function loadAdmin(){
+      const err = $("admin-error");
+      const status = $("admin-status");
+      err.textContent = "";
+      status.textContent = "Загружаем данные...";
+      try {
+        if (!isConfigured()) throw new Error("Хранилище не настроено (нужны SUPABASE_URL и SUPABASE_ANON_KEY в index.html).");
+        const stats = await fetchGroupStats();
+        renderAdmin(stats);
+        status.textContent = "Обновлено: " + new Date().toLocaleString("ru-RU");
+      } catch(e){
+        console.error(e);
+        status.textContent = "";
+        err.textContent = "Ошибка загрузки: " + (e.message || e);
+        // keep content visible but empty-ish
+      }
+    }
+
+    function renderAdmin(stats){
+      const count = stats && stats.count ? stats.count : 0;
+      $("adm-count").textContent = String(count);
+
+      if (!count){
+        $("adm-overall").textContent = "—";
+        $("adm-strong").textContent = "—";
+        $("adm-weak").textContent = "—";
+        $("adm-strong-note").textContent = "Пока нет данных";
+        $("adm-weak-note").textContent = "Пока нет данных";
+        renderAdminBars(null);
+        renderAdminRadar(null);
+        return;
+      }
+
+      const avgs = DIMS.map(d => ({ ...d, avg: (stats.avg && typeof stats.avg[d.id] === "number") ? stats.avg[d.id] : null }));
+      const overall = (typeof stats.avgOverall === "number") ? stats.avgOverall : (avgs.reduce((a,d)=>a+(d.avg||0),0) / avgs.length);
+      $("adm-overall").textContent = overall.toFixed(2);
+
+      const sorted = [...avgs].filter(x=>typeof x.avg === "number").sort((a,b)=>b.avg-a.avg);
+      const strong = sorted[0];
+      const weak = sorted[sorted.length - 1];
+      $("adm-strong").textContent = strong ? strong.name : "—";
+      $("adm-strong-note").textContent = strong ? `Средний балл: ${strong.avg.toFixed(2)}` : "";
+      $("adm-weak").textContent = weak ? weak.name : "—";
+      $("adm-weak-note").textContent = weak ? `Средний балл: ${weak.avg.toFixed(2)}` : "";
+
+      renderAdminBars(avgs);
+      renderAdminRadar(avgs);
+    }
+
+    function renderAdminBars(avgs){
+      const el = $("admin-bars");
+      if (!avgs){
+        el.innerHTML = '<div class="compare-note" style="text-align:left;">Пока нет прохождений.</div>';
+        return;
+      }
+      el.innerHTML = `
+        <table class="admin-table">
+          <thead><tr><th>Направление</th><th>Средний</th><th>Шкала</th></tr></thead>
+          <tbody>
+            ${avgs.map(d => {
+              const v = (typeof d.avg === "number") ? d.avg : 0;
+              const pct = clamp((v/5)*100, 0, 100);
+              return `
+                <tr>
+                  <td>${escapeHtml(d.name)}</td>
+                  <td class="num">${(typeof d.avg === "number") ? d.avg.toFixed(2) : "—"}</td>
+                  <td>
+                    <div class="admin-bar-wrap"><div class="admin-bar" style="width:${pct}%"></div></div>
+                  </td>
+                </tr>`;
+            }).join("")}
+          </tbody>
+        </table>`;
+    }
+
+    function renderAdminRadar(avgs){
+      const ctx = $("admin-radar").getContext("2d");
+      if (adminRadarChart) adminRadarChart.destroy();
+      const labels = DIMS.map(d => d.name);
+      const data = avgs ? avgs.map(d => (typeof d.avg === "number" ? d.avg : 0)) : [0,0,0,0,0];
+      adminRadarChart = new Chart(ctx, {
+        type: "radar",
+        data: {
+          labels,
+          datasets: [{
+            label: "Среднее по группе",
+            data,
+            borderColor: "#95a0fe",
+            backgroundColor: "rgba(149,160,254,0.20)",
+            borderWidth: 2.5,
+            pointBackgroundColor: "#95a0fe",
+            pointRadius: 4
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: { r: { min:0, max:5, ticks:{stepSize:1, backdropColor:"transparent"}, grid:{color:"#e3e5ee"}, angleLines:{color:"#e3e5ee"}, pointLabels:{font:{size:12}, color:"#333"} } },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+    // =========================
+    // EVENTS / INIT
+    // =========================
+    function bindEvents(){
+      $("btn-start").addEventListener("click", () => { renderAssessment(); showScreen("assessment"); });
+      $("btn-prev").addEventListener("click", () => { if (state.step > 0){ state.step--; renderAssessment(); } });
+      $("btn-next").addEventListener("click", async () => {
+        const dim = DIMS[state.step];
+        const done = dim.questions.every((_, qi) => typeof state.answers[`${dim.id}_${qi}`] === "number");
+        if (!done) return;
+        if (state.step < DIMS.length - 1){
+          state.step++;
+          renderAssessment();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          await finishAssessment();
+        }
+      });
+
+      $("questions").addEventListener("click", (e) => {
+        const btn = e.target.closest(".score-btn");
+        if (!btn) return;
+        const dimId = btn.dataset.dim;
+        const qi = Number(btn.dataset.qi);
+        const val = Number(btn.dataset.val);
+        setAnswer(dimId, qi, val);
+      });
+
+      $("btn-restart").addEventListener("click", restart);
+      $("btn-print").addEventListener("click", () => window.print());
+
+      // Admin
+      $("admin-link").addEventListener("click", (e) => {
+        // allow normal navigation to ?admin=1 but also handle SPA-style
+        e.preventDefault();
+        history.replaceState(null, "", "?admin=1");
+        showScreen("admin");
+      });
+
+      $("btn-admin-login").addEventListener("click", async () => {
+        const code = $("admin-code").value;
+        const err = $("admin-error");
+        if (code === CONFIG.ADMIN_CODE){
+          err.textContent = "";
+          $("admin-login").style.display = "none";
+          $("admin-content").style.display = "block";
+          await loadAdmin();
+        } else {
+          err.textContent = "Неверный код.";
+        }
+      });
+      $("admin-code").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") $("btn-admin-login").click();
+      });
+      $("btn-admin-refresh").addEventListener("click", loadAdmin);
+    }
+
+    function init(){
+      renderWelcome();
+      bindEvents();
+      // route
+      const params = new URLSearchParams(location.search);
+      if (params.get("admin") === "1"){
+        showScreen("admin");
+      } else {
+        showScreen("welcome");
+      }
+    }
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+    else init();
+  </script>
+</body>
+</html>
+
+
